@@ -9,7 +9,7 @@ const IGNORED_DIRS = new Set([
 
 const EXACT_FILES = new Set([
   "CLAUDE.md", "AGENTS.md", "GEMINI.md", "MEMORY.md",
-  ".cursorrules", ".windsurfrules", ".mcp.json", "mcp.json",
+  ".cursorrules", ".windsurfrules", ".clinerules", ".mcp.json", "mcp.json",
   "copilot-instructions.md", "claude_desktop_config.json",
 ]);
 
@@ -21,6 +21,7 @@ function isAgentFile(relPath) {
   if (norm === ".github/copilot-instructions.md") return true;
   if (norm.startsWith(".github/instructions/") && norm.endsWith(".instructions.md")) return true;
   if (norm.startsWith(".cursor/rules/") && (norm.endsWith(".mdc") || norm.endsWith(".md"))) return true;
+  if (norm.startsWith(".windsurf/rules/") && norm.endsWith(".md")) return true;
   if (/^\.(?:claude|codex|opencode|github)\/(?:agents|skills|commands)\/.+\.md$/i.test(norm)) return true;
   if (norm === ".cursor/mcp.json" || norm === ".vscode/mcp.json") return true;
   return false;
@@ -46,9 +47,22 @@ export function detectRepoContext(rootDir) {
     }
   }
 
+  const pythonToolchain = { usesUv: false, usesRuff: false };
+  if (fs.existsSync(path.join(rootDir, "uv.lock"))) pythonToolchain.usesUv = true;
+  const pyprojectPath = path.join(rootDir, "pyproject.toml");
+  if (fs.existsSync(pyprojectPath)) {
+    try {
+      const pyproject = fs.readFileSync(pyprojectPath, "utf8");
+      if (/\[tool\.ruff\]/.test(pyproject)) pythonToolchain.usesRuff = true;
+    } catch {
+      // ignore unreadable pyproject.toml
+    }
+  }
+
   return {
     packageManager,
     npmScripts,
+    pythonToolchain,
     fileExists: (relPath) => fs.existsSync(path.resolve(rootDir, relPath)),
   };
 }

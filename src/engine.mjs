@@ -70,6 +70,7 @@ export function lintFiles(files, options = {}) {
     fileExists: options.fileExists || null,
     packageManager: options.packageManager || null,
     npmScripts: options.npmScripts || new Set(),
+    pythonToolchain: options.pythonToolchain || null,
   };
 
   const diagnostics = [];
@@ -143,6 +144,7 @@ export function fixFiles(files, options = {}) {
     fileExists: options.fileExists || null,
     packageManager: options.packageManager || null,
     npmScripts: options.npmScripts || new Set(),
+    pythonToolchain: options.pythonToolchain || null,
   };
 
   const fixes = [];
