@@ -50,5 +50,8 @@
     "test": "node --test test/*.test.mjs",
     "lint": "node bin/agent-lint.mjs --strict .",
     "mcp": "node bin/agent-lint.mjs --mcp"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }
