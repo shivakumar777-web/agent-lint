@@ -21,6 +21,7 @@ Options:
   --format <fmt>       Output format: pretty (default), json, sarif, github
   --only <ids>         Comma-separated rule IDs to run (e.g. SEC001,SEC002)
   --ignore <ids>       Comma-separated rule IDs to skip
+  --watch              Re-run whenever an agent config file changes
   --mcp                Run as a stdio MCP server for Claude Code / Cursor / Codex
   --no-color           Disable ANSI terminal colors
   -h, --help           Show this help
@@ -58,6 +59,7 @@ function main() {
   let target = ".";
   let fix = false;
   let strict = false;
+  let watch = false;
   let format = "pretty";
   let only = null;
   let ignore = null;
@@ -67,6 +69,7 @@ function main() {
     const a = args[i];
     if (a === "--fix") fix = true;
     else if (a === "--strict") strict = true;
+    else if (a === "--watch") watch = true;
     else if (a === "--no-color") color = false;
     else if (a === "--format") format = args[++i] || "pretty";
     else if (a === "--only") only = (args[++i] || "").split(",").filter(Boolean);
@@ -95,15 +98,50 @@ function main() {
     }
   }
 
-  const report = lintFiles(discovered.files, { ...repoCtx, only, ignore });
+  const runAndPrint = () => {
+    let red;
+    try {
+      red = discoverAgentFiles(target);
+    } catch (err) {
+      console.error(`agent-lint error: ${err.message}`);
+      return null;
+    }
+    const rc = detectRepoContext(red.rootDir);
+    const r = lintFiles(red.files, { ...rc, only, ignore });
+    if (format === "json") console.log(JSON.stringify(r, null, 2));
+    else if (format === "sarif") console.log(formatSarif(r));
+    else if (format === "github") console.log(formatGitHub(r));
+    else console.log(formatPretty(r, { color }));
+    return r;
+  };
 
-  if (format === "json") console.log(JSON.stringify(report, null, 2));
-  else if (format === "sarif") console.log(formatSarif(report));
-  else if (format === "github") console.log(formatGitHub(report));
-  else console.log(formatPretty(report, { color }));
+  const report = runAndPrint();
 
-  const failed = report.errorCount > 0 || (strict && report.warningCount > 0);
-  process.exit(failed ? 1 : 0);
+  if (!watch) {
+    const failed = !report || report.errorCount > 0 || (strict && report.warningCount > 0);
+    process.exit(failed ? 1 : 0);
+  }
+
+  console.error(`agent-lint: watching ${discovered.rootDir} for agent config changes (Ctrl+C to exit)`);
+  let pending = null;
+  const queue = () => {
+    if (pending) return;
+    pending = setTimeout(() => {
+      pending = null;
+      runAndPrint();
+    }, 150);
+  };
+  try {
+    fs.watch(discovered.rootDir, { recursive: true }, (eventType, filename) => {
+      if (!filename) return;
+      queue();
+    });
+  } catch (err) {
+    console.error(`agent-lint error: fs.watch failed (${err.message})`);
+    process.exit(2);
+  }
+  // Keep the event loop alive while watching.
+  setInterval(() => {}, 1 << 30);
 }
 
 main();
