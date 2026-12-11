@@ -8,10 +8,10 @@ import { lintFiles, fixFiles, formatSarif, formatGitHub, RULES } from "../src/in
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, "..");
 
-test("exports 20 distinct rules across 4 categories", () => {
-  assert.equal(RULES.length, 20);
+test("exports 22 distinct rules across 4 categories", () => {
+  assert.equal(RULES.length, 22);
   const ids = new Set(RULES.map((r) => r.id));
-  assert.equal(ids.size, 20);
+  assert.equal(ids.size, 22);
 });
 
 test("SEC001 detects and auto-fixes hidden zero-width and bidi Unicode", () => {
@@ -205,4 +205,59 @@ test("stdio MCP server responds to initialize, tools/list, and tools/call", asyn
   assert.equal(responses[0].result.serverInfo.name, "agent-lint");
   assert.equal(responses[1].result.tools.length, 4);
   assert.match(responses[2].result.content[0].text, /SEC001/);
+});
+
+test("DRF006 flags broken relative markdown links in agent instruction files", () => {
+  const r = lintFiles([
+    {
+      path: "CLAUDE.md",
+      content: [
+        "## Architecture",
+        "See [the style guide](./docs/style.md) and [setup](./SETUP.md).",
+        "Docs: [external](https://example.com/x) and [anchor](#section).",
+        "```",
+        "[ignored](./fenced.md)",
+        "```",
+      ].join("\n"),
+    },
+    { path: "docs/style.md", content: "style\n" },
+  ]);
+  const hits = r.diagnostics.filter((d) => d.ruleId === "DRF006");
+  assert.equal(hits.length, 1);
+  assert.ok(hits[0].message.includes("./SETUP.md"));
+  assert.equal(hits[0].line, 2);
+  assert.equal(hits[0].severity, "error");
+});
+
+test("DRF006 resolves nested relative links and ignores absolute targets", () => {
+  const r = lintFiles([
+    {
+      path: ".cursor/rules/workflow.mdc",
+      content: [
+        "- Ref: [helper](../shared/helper.md)",
+        "- Abs: [up](https://example.com/x.md)",
+      ].join("\n"),
+    },
+    { path: ".cursor/shared/helper.md", content: "helper\n" },
+  ]);
+  assert.equal(r.diagnostics.filter((d) => d.ruleId === "DRF006").length, 0);
+});
+
+test("BUD006 flags fenced code blocks over 80 lines in always-loaded instructions", () => {
+  const big = ["```"].concat(Array(81).fill("console.log('x')"), ["```"]).join("\n");
+  const r = lintFiles([{ path: "CLAUDE.md", content: big }]);
+  const hits = r.diagnostics.filter((d) => d.ruleId === "BUD006");
+  assert.equal(hits.length, 1);
+  assert.equal(hits[0].line, 1);
+  assert.ok(hits[0].message.includes("81 lines"));
+  assert.equal(hits[0].severity, "warning");
+});
+
+test("BUD006 ignores small fences and on-demand files", () => {
+  const small = ["```"].concat(Array(80).fill("x"), ["```"]).join("\n");
+  const r = lintFiles([
+    { path: "CLAUDE.md", content: small },
+    { path: ".claude/skills/a/SKILL.md", content: ["```"].concat(Array(200).fill("y"), ["```"]).join("\n") },
+  ]);
+  assert.equal(r.diagnostics.filter((d) => d.ruleId === "BUD006").length, 0);
 });
