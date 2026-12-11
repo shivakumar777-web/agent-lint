@@ -56,7 +56,7 @@ function renderReport(report, label = "AgentLint") {
   badgePreview.textContent = lastBadgeMd;
 
   if (report.diagnostics.length === 0) {
-    diagList.innerHTML = `<div class="clean-box">All 20 AgentLint checks passed — clean config!</div>`;
+    diagList.innerHTML = `<div class="clean-box">All 22 AgentLint checks passed — clean config!</div>`;
     return;
   }
   diagList.innerHTML = report.diagnostics
