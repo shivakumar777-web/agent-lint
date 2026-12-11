@@ -156,7 +156,13 @@ scanRepoBtn.addEventListener("click", async () => {
 
     const report = lintFiles(fetched, {
       packageManager,
-      fileExists: (rel) => allPaths.has(rel.replace(/^\.\//, "")),
+      fileExists: (rel) => {
+        const p = rel.replace(/^\.\//, "").replace(/\/+$/, "");
+        if (allPaths.has(p)) return true;
+        // Directory links ("./docs/") are valid when any repository file lives
+        // under that directory prefix.
+        return rel.endsWith("/") && [...allPaths].some((x) => x.startsWith(p + "/"));
+      },
     });
     renderReport(report, `AgentLint ${raw}`);
     repoStatus.textContent = `Scanned ${fetched.length} file(s) in ${raw}@${branch}: Grade ${report.grade} (${report.score}/100).`;
