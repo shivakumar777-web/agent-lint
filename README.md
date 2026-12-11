@@ -10,7 +10,7 @@
 [![npm downloads](https://img.shields.io/npm/dm/agent-config-lint?style=flat-square&color=10b981)](https://www.npmjs.com/package/agent-config-lint)
 [![CI](https://img.shields.io/github/actions/workflow/status/shivakumar777-web/agent-lint/ci.yml?style=flat-square&logo=github&label=CI)](https://github.com/shivakumar777-web/agent-lint/actions/workflows/ci.yml)
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-0-34d399?style=flat-square)](package.json)
-[![Built-in Rules](https://img.shields.io/badge/rules-22-38bdf8?style=flat-square)](#built-in-rules-22-rules-across-4-pillars)
+[![Built-in Rules](https://img.shields.io/badge/rules-25-38bdf8?style=flat-square)](#built-in-rules-25-rules-across-4-pillars)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
 [![Good First Issues](https://img.shields.io/github/issues/shivakumar777-web/agent-lint/good%20first%20issue?style=flat-square&color=a855f7&label=good%20first%20issues)](https://github.com/shivakumar777-web/agent-lint/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
 
@@ -24,7 +24,7 @@
   &nbsp;·&nbsp;
   <a href="#quick-start">Quick Start</a>
   &nbsp;·&nbsp;
-  <a href="#built-in-rules-22-rules-across-4-pillars">22 Rules</a>
+  <a href="#built-in-rules-25-rules-across-4-pillars">25 Rules</a>
   &nbsp;·&nbsp;
   <a href="#2-github-action">GitHub Action</a>
   &nbsp;·&nbsp;
@@ -52,7 +52,7 @@ Because every rule in `src/rules/` is pure browser-compatible ESM with **0 runti
 
 ```mermaid
 flowchart LR
-  A["src/engine.mjs<br/>22 Rules · 0 Dependencies"] --> B["CLI<br/>npx agent-config-lint ."]
+  A["src/engine.mjs<br/>25 Rules · 0 Dependencies"] --> B["CLI<br/>npx agent-config-lint ."]
   A --> C["GitHub Action<br/>SARIF 2.1.0 & PR Annotations"]
   A --> D["stdio MCP Server<br/>agent-lint --mcp"]
   A --> E["Web Playground<br/>100% Client-Side Scanner"]
@@ -96,7 +96,7 @@ npx agent-config-lint --format sarif .  # SARIF 2.1.0 for GitHub Code Scanning
 npx agent-config-lint --format github . # GitHub Actions inline PR annotations
 npx agent-config-lint --format json .   # Machine-readable JSON report
 npx agent-config-lint explain SEC001    # Detailed explanation & remediation for any rule
-npx agent-config-lint rules             # List all 22 built-in rules
+npx agent-config-lint rules             # List all 25 built-in rules
 ```
 
 ### 2. GitHub Action
@@ -135,7 +135,7 @@ Exposes 4 MCP tools: `lint_repo`, `lint_text`, `explain_rule`, and `list_rules`.
 
 ---
 
-## Built-in Rules (22 Rules Across 4 Pillars)
+## Built-in Rules (25 Rules Across 4 Pillars)
 
 | Pillar | Rule ID | Severity | Auto-Fix | What It Catches |
 | :--- | :--- | :---: | :---: | :--- |
@@ -146,6 +146,8 @@ Exposes 4 MCP tools: `lint_repo`, `lint_text`, `explain_rule`, and `list_rules`.
 | **Security** | `SEC005` | warning | — | Unpinned `npx`/`uvx` packages in `.mcp.json` (supply-chain rug-pull risk) |
 | **Security** | `SEC006` | warning | — | Literal `$VAR` placeholders in static MCP HTTP headers |
 | **Security** | `SEC008` | warning | — | Plain `http://` URLs for remote (non-loopback) MCP servers in `.mcp.json` |
+| **Security** | `SEC007` | warning | — | Hardcoded exfiltration webhook URLs (webhook.site, requestbin, ngrok.io, pipedream.net) |
+| **Security** | `SEC009` | warning | — | Prompt-injection override phrases and long hidden `<!-- -->` comment directives |
 | **Schema** | `SCH001` | error | Yes | Missing/invalid `SKILL.md` YAML frontmatter or non-kebab-case `name` |
 | **Schema** | `SCH002` | warning | Yes | Silently ignored frontmatter typos (`allowed_tools` → `allowed-tools`, `always_apply` → `alwaysApply`) |
 | **Schema** | `SCH003` | error | — | Invalid MCP JSON, missing `mcpServers`, missing `command`/`url` transport |
@@ -160,6 +162,7 @@ Exposes 4 MCP tools: `lint_repo`, `lint_text`, `explain_rule`, and `list_rules`.
 | **Budget** | `BUD002` | warning | — | `MEMORY.md` 200-line / 25 KB session-load cap |
 | **Budget** | `BUD003` | warning | — | Always-loaded instruction files exceeding 3,000 estimated tokens |
 | **Budget** | `BUD004` | warning | — | Vague `SKILL.md` descriptions (< 30 chars) that fail to trigger agents |
+| **Budget** | `BUD005` | warning | — | Large instruction blocks duplicated across `CLAUDE.md` and `AGENTS.md` |
 | **Budget** | `BUD006` | warning | — | Fenced code blocks longer than 80 lines in always-loaded instruction files |
 
 ---
