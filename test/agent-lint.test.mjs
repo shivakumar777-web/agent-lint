@@ -261,3 +261,67 @@ test("BUD006 ignores small fences and on-demand files", () => {
   ]);
   assert.equal(r.diagnostics.filter((d) => d.ruleId === "BUD006").length, 0);
 });
+
+test("DRF006 skips link checks in single-file mode (no repository view)", () => {
+  const r = lintFiles([
+    { path: "CLAUDE.md", content: "See [the guide](./docs/style.md) and [x](./MISSING.md).\n" },
+  ]);
+  assert.equal(r.diagnostics.filter((d) => d.ruleId === "DRF006").length, 0);
+});
+
+test("DRF006 preserves exact path case in the fallback comparison", () => {
+  const wrongCase = lintFiles([
+    { path: "CLAUDE.md", content: "See [agents](./agents.md).\n" },
+    { path: "AGENTS.md", content: "real file\n" },
+  ]);
+  const hits = wrongCase.diagnostics.filter((d) => d.ruleId === "DRF006");
+  assert.equal(hits.length, 1);
+  assert.ok(hits[0].message.includes("./agents.md"));
+
+  const rightCase = lintFiles([
+    { path: "CLAUDE.md", content: "See [agents](./AGENTS.md).\n" },
+    { path: "AGENTS.md", content: "real file\n" },
+  ]);
+  assert.equal(rightCase.diagnostics.filter((d) => d.ruleId === "DRF006").length, 0);
+});
+
+test("DRF006 treats directory links as valid when files exist under the prefix", () => {
+  const ok = lintFiles([
+    { path: "CLAUDE.md", content: "See [the docs](./docs/).\n" },
+    { path: "docs/style.md", content: "style\n" },
+  ]);
+  assert.equal(ok.diagnostics.filter((d) => d.ruleId === "DRF006").length, 0);
+
+  const missing = lintFiles([
+    { path: "CLAUDE.md", content: "See [the api](./api/).\n" },
+    { path: "docs/style.md", content: "style\n" },
+  ]);
+  const hits = missing.diagnostics.filter((d) => d.ruleId === "DRF006");
+  assert.equal(hits.length, 1);
+  assert.ok(hits[0].message.includes("./api/"));
+});
+
+test("DRF006 resolves directory links through the fileExists callback", () => {
+  const r = lintFiles(
+    [{ path: "CLAUDE.md", content: "See [the docs](./docs/).\n" }],
+    { fileExists: (rel) => rel === "docs/" },
+  );
+  assert.equal(r.diagnostics.filter((d) => d.ruleId === "DRF006").length, 0);
+});
+
+test("DRF006 unwraps angle brackets before stripping query/fragment", () => {
+  const ok = lintFiles([
+    { path: "CLAUDE.md", content: "See [guide](<./guide.md#setup>) and [toc](./docs/guide.md#top).\n" },
+    { path: "guide.md", content: "guide\n" },
+    { path: "docs/guide.md", content: "docs guide\n" },
+  ]);
+  assert.equal(ok.diagnostics.filter((d) => d.ruleId === "DRF006").length, 0);
+
+  const broken = lintFiles([
+    { path: "CLAUDE.md", content: "See [guide](<./MISSING.md#setup>).\n" },
+    { path: "guide.md", content: "guide\n" },
+  ]);
+  const hits = broken.diagnostics.filter((d) => d.ruleId === "DRF006");
+  assert.equal(hits.length, 1);
+  assert.ok(hits[0].message.includes("./MISSING.md"));
+});
