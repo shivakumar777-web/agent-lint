@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 340" width="1200" height="340" role="img" aria-label="AgentLint — Zero-dependency linter for AI coding agent configs">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#090d16"/>
+      <stop offset="55%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+    <radialGradient id="glowLeft" cx="18%" cy="30%" r="48%">
+      <stop offset="0%" stop-color="#6366f1" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#6366f1" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowRight" cx="85%" cy="75%" r="45%">
+      <stop offset="0%" stop-color="#10b981" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#10b981" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#818cf8"/>
+      <stop offset="50%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+    <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#818cf8"/>
+      <stop offset="100%" stop-color="#10b981"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#94a3b8" stroke-opacity="0.06" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <!-- Card background -->
+  <rect width="1200" height="340" rx="20" fill="url(#bg)"/>
+  <rect width="1200" height="340" rx="20" fill="url(#grid)"/>
+  <rect width="1200" height="340" rx="20" fill="url(#glowLeft)"/>
+  <rect width="1200" height="340" rx="20" fill="url(#glowRight)"/>
+  <rect x="1" y="1" width="1198" height="338" rx="19" fill="none" stroke="#334155" stroke-opacity="0.7" stroke-width="1.5"/>
+
+  <!-- Top subtle accent bar -->
+  <rect x="420" y="0" width="360" height="3" rx="1.5" fill="url(#accent)"/>
+
+  <!-- Shield + Checkmark Icon -->
+  <g transform="translate(88, 92)">
+    <rect x="0" y="0" width="108" height="108" rx="24" fill="#1e293b" fill-opacity="0.85" stroke="url(#shieldGrad)" stroke-width="2"/>
+    <path d="M54 20 L84 32 V56 C84 74 71 86 54 92 C37 86 24 74 24 56 V32 Z" fill="url(#shieldGrad)" fill-opacity="0.18" stroke="url(#shieldGrad)" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M40 55 L50 65 L69 45" fill="none" stroke="#34d399" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Brand title & tagline -->
+  <text x="228" y="140" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, Helvetica, Arial, sans-serif" font-size="60" font-weight="800" fill="#f8fafc" letter-spacing="-1.5">AgentLint</text>
+  <rect x="526" y="102" width="104" height="30" rx="15" fill="#1e293b" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="1.2"/>
+  <text x="578" y="122" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="14" font-weight="600" fill="#7dd3fc">v1.0 · MIT</text>
+
+  <text x="230" y="182" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, Helvetica, Arial, sans-serif" font-size="22" font-weight="500" fill="#cbd5e1">The zero-dependency linter for AI coding agent configs</text>
+  <text x="230" y="212" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="15" fill="#94a3b8">CLAUDE.md · AGENTS.md · GEMINI.md · SKILL.md · .cursor/rules · Copilot · .mcp.json</text>
+
+  <!-- Feature Pills -->
+  <g transform="translate(230, 240)" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13.5" font-weight="600">
+    <rect x="0" y="0" width="136" height="34" rx="17" fill="#0f172a" stroke="#34d399" stroke-opacity="0.5"/>
+    <circle cx="18" cy="17" r="4" fill="#34d399"/>
+    <text x="31" y="22" fill="#d1fae5">0 Deps</text>
+
+    <rect x="148" y="0" width="132" height="34" rx="17" fill="#0f172a" stroke="#38bdf8" stroke-opacity="0.5"/>
+    <circle cx="166" cy="17" r="4" fill="#38bdf8"/>
+    <text x="179" y="22" fill="#e0f2fe">&lt; 50ms</text>
+
+    <rect x="292" y="0" width="144" height="34" rx="17" fill="#0f172a" stroke="#818cf8" stroke-opacity="0.5"/>
+    <circle cx="310" cy="17" r="4" fill="#818cf8"/>
+    <text x="323" y="22" fill="#e0e7ff">20 Rules</text>
+
+    <rect x="448" y="0" width="268" height="34" rx="17" fill="#0f172a" stroke="#f59e0b" stroke-opacity="0.5"/>
+    <circle cx="466" cy="17" r="4" fill="#fbbf24"/>
+    <text x="479" y="22" fill="#fef3c7">CLI · Action · MCP · Web</text>
+  </g>
+
+  <!-- Right-side Health Score Widget -->
+  <g transform="translate(970, 74)">
+    <rect x="0" y="0" width="166" height="192" rx="16" fill="#0b1120" fill-opacity="0.9" stroke="#334155" stroke-width="1.2"/>
+    <text x="83" y="30" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" font-weight="600" fill="#94a3b8" letter-spacing="1.2">HEALTH GRADE</text>
+    <circle cx="83" cy="96" r="44" fill="none" stroke="#1e293b" stroke-width="8"/>
+    <circle cx="83" cy="96" r="44" fill="none" stroke="url(#shieldGrad)" stroke-width="8" stroke-dasharray="255 280" stroke-linecap="round" transform="rotate(-90 83 96)"/>
+    <text x="83" y="106" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif" font-size="34" font-weight="800" fill="#34d399">A+</text>
+    <text x="83" y="164" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" fill="#cbd5e1">100 / 100</text>
+    <text x="83" y="180" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5" fill="#64748b">0 errors · 0 warns</text>
+  </g>
+</svg>

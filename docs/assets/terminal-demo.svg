@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 410" width="1000" height="410" role="img" aria-label="AgentLint CLI terminal output preview">
+  <defs>
+    <linearGradient id="termBg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0d1117"/>
+      <stop offset="100%" stop-color="#090d14"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1000" height="410" rx="14" fill="url(#termBg)" stroke="#30363d" stroke-width="1.5"/>
+
+  <!-- macOS window bar -->
+  <path d="M 1 14 Q 1 1 14 1 L 986 1 Q 999 1 999 14 L 999 40 L 1 40 Z" fill="#161b22"/>
+  <line x1="0" y1="40" x2="1000" y2="40" stroke="#30363d" stroke-width="1"/>
+  <circle cx="24" cy="20" r="6" fill="#ff5f56"/>
+  <circle cx="44" cy="20" r="6" fill="#ffbd2e"/>
+  <circle cx="64" cy="20" r="6" fill="#27c93f"/>
+  <text x="500" y="25" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12.5" fill="#8b949e">npx agent-config-lint . — zsh</text>
+
+  <!-- Terminal output -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13.5">
+    <text x="26" y="72"><tspan fill="#34d399" font-weight="700">$</tspan> <tspan fill="#f0f6fc" font-weight="600">npx agent-config-lint .</tspan></text>
+
+    <text x="26" y="104" fill="#f8fafc" font-weight="700">.mcp.json</text>
+    <text x="42" y="126"><tspan fill="#6e7681">4:14</tspan>  <tspan fill="#f59e0b" font-weight="700">warn</tspan>   <tspan fill="#79c0ff">SEC005</tspan>  <tspan fill="#c9d1d9">Unpinned `npx -y @acme/mcp` (pin an exact version to prevent rug-pulls)</tspan></text>
+    <text x="42" y="148"><tspan fill="#6e7681">8:12</tspan>  <tspan fill="#f59e0b" font-weight="700">warn</tspan>   <tspan fill="#79c0ff">SEC008</tspan>  <tspan fill="#c9d1d9">MCP server `remote-db` uses unencrypted `http://` for remote host</tspan></text>
+
+    <text x="26" y="180" fill="#f8fafc" font-weight="700">CLAUDE.md</text>
+    <text x="42" y="202"><tspan fill="#6e7681">1:1</tspan>   <tspan fill="#f85149" font-weight="700">error</tspan>  <tspan fill="#79c0ff">SEC001</tspan>  <tspan fill="#c9d1d9">Hidden zero-width Unicode character detected (prompt-injection risk)</tspan> <tspan fill="#34d399">[fixable]</tspan></text>
+    <text x="42" y="224"><tspan fill="#6e7681">19:5</tspan>  <tspan fill="#f59e0b" font-weight="700">warn</tspan>   <tspan fill="#79c0ff">DRF002</tspan>  <tspan fill="#c9d1d9">Instructions say `npm run test` but repo uses `pnpm-lock.yaml`</tspan> <tspan fill="#34d399">[fixable]</tspan></text>
+
+    <text x="26" y="256" fill="#f8fafc" font-weight="700">.claude/skills/deploy/SKILL.md</text>
+    <text x="42" y="278"><tspan fill="#6e7681">3:1</tspan>   <tspan fill="#f59e0b" font-weight="700">warn</tspan>   <tspan fill="#79c0ff">SCH002</tspan>  <tspan fill="#c9d1d9">Frontmatter typo `allowed_tools` is silently ignored → use `allowed-tools`</tspan> <tspan fill="#34d399">[fixable]</tspan></text>
+
+    <!-- Summary box -->
+    <rect x="26" y="300" width="948" height="36" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+    <text x="42" y="323"><tspan fill="#f0f6fc" font-weight="700">AgentLint Summary</tspan>  <tspan fill="#8b949e">Grade:</tspan> <tspan fill="#f59e0b" font-weight="700">C (74/100)</tspan>  <tspan fill="#30363d">|</tspan>  <tspan fill="#8b949e">Files:</tspan> <tspan fill="#c9d1d9">3</tspan>  <tspan fill="#30363d">|</tspan>  <tspan fill="#f85149">1 error</tspan>  <tspan fill="#f59e0b">4 warnings</tspan>  <tspan fill="#30363d">|</tspan>  <tspan fill="#34d399">3 auto-fixable</tspan></text>
+
+    <!-- Fix command -->
+    <text x="26" y="366"><tspan fill="#34d399" font-weight="700">$</tspan> <tspan fill="#f0f6fc" font-weight="600">npx agent-config-lint --fix .</tspan>   <tspan fill="#8b949e"># auto-fixes 3 issues in 38ms</tspan></text>
+    <text x="26" y="390"><tspan fill="#34d399" font-weight="700">✓</tspan> <tspan fill="#c9d1d9">Fixed 3 issues across 2 files — re-run with</tspan> <tspan fill="#79c0ff">--strict</tspan> <tspan fill="#c9d1d9">in CI to lock in</tspan> <tspan fill="#34d399" font-weight="700">Grade A+</tspan></text>
+  </g>
+</svg>
