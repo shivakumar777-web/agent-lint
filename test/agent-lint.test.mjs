@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync, spawn } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { lintFiles, fixFiles, formatSarif, formatGitHub, RULES } from "../src/index.mjs";
@@ -260,4 +262,40 @@ test("BUD006 ignores small fences and on-demand files", () => {
     { path: ".claude/skills/a/SKILL.md", content: ["```"].concat(Array(200).fill("y"), ["```"]).join("\n") },
   ]);
   assert.equal(r.diagnostics.filter((d) => d.ruleId === "BUD006").length, 0);
+});
+
+test("CLI --watch re-runs when an agent config file changes", async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "agent-lint-watch-"));
+  const file = path.join(dir, "CLAUDE.md");
+  fs.writeFileSync(file, "# Watch me\n");
+  const child = spawn(process.execPath, [
+    path.join(REPO_ROOT, "bin/agent-lint.mjs"), "--watch", dir,
+  ], { stdio: ["ignore", "pipe", "pipe"] });
+  let output = "";
+  let timer = null;
+  const done = new Promise((resolve, reject) => {
+    child.stdout.on("data", (chunk) => {
+      output += chunk.toString();
+      if ((output.match(/AgentLint Summary/g) || []).length >= 2) {
+        clearTimeout(timer);
+        resolve();
+      }
+    });
+    child.on("error", reject);
+    timer = setTimeout(() => reject(new Error("watch test timed out")), 20000);
+  });
+  // Wait for the initial summary before touching the file.
+  const firstReport = new Promise((resolve) => {
+    const tick = () => {
+      if ((output.match(/AgentLint Summary/g) || []).length >= 1) resolve();
+      else setTimeout(tick, 50);
+    };
+    tick();
+  });
+  await firstReport;
+  fs.appendFileSync(file, "More instructions\n");
+  await done;
+  child.kill();
+  fs.rmSync(dir, { recursive: true, force: true });
+  assert.ok((output.match(/AgentLint Summary/g) || []).length >= 2);
 });
