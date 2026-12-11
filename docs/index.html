@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AgentLint — Live AI Agent Config Security &amp; Hygiene Playground</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="nav">
+        <div class="brand">
+          <span>AgentLint</span>
+          <span class="badge-pill">19 Rules · 0 Dependencies · 100% Client-Side</span>
+        </div>
+        <div class="links">
+          <a href="https://github.com/shivakumar777-web/agent-lint" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://github.com/shivakumar777-web/agent-lint/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">Add a Rule</a>
+          <a href="https://github.com/shivakumar777-web/agent-lint/issues" target="_blank" rel="noopener">Good First Issues</a>
+        </div>
+      </div>
+      <div class="hero">
+        <h1>Audit Any AI Coding Agent Config in 50ms</h1>
+        <p>Catch hidden Unicode prompt injections, hardcoded secrets, unpinned MCP supply-chain risks, silent frontmatter typos, codebase drift, and token bloat across Claude Code, Codex, Cursor, Copilot, and Gemini CLI.</p>
+      </div>
+      <div class="scanner-bar">
+        <input id="repoInput" type="text" placeholder="Scan any public GitHub repo (e.g. shivakumar777-web/agent-lint)" />
+        <button id="scanRepoBtn">Scan GitHub Repo</button>
+        <div id="repoStatus" class="status-msg" style="display:none;"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="grid">
+      <section class="card">
+        <div class="card-header">
+          <strong>Live Config Editor</strong>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <select id="fileSelect">
+              <option value="CLAUDE.md">CLAUDE.md</option>
+              <option value="AGENTS.md">AGENTS.md</option>
+              <option value=".claude/skills/review/SKILL.md">.claude/skills/review/SKILL.md</option>
+              <option value=".mcp.json">.mcp.json</option>
+              <option value=".cursor/rules/style.mdc">.cursor/rules/style.mdc</option>
+              <option value="MEMORY.md">MEMORY.md</option>
+            </select>
+            <button id="fixBtn" class="fix-btn" disabled>Auto-Fix</button>
+          </div>
+        </div>
+        <div class="presets">
+          <button class="secondary" data-preset="poisoned">Demo: Poisoned CLAUDE.md</button>
+          <button class="secondary" data-preset="skill">Demo: Broken SKILL.md</button>
+          <button class="secondary" data-preset="mcp">Demo: Risky .mcp.json</button>
+          <button class="secondary" data-preset="clean">Demo: Clean A+ AGENTS.md</button>
+        </div>
+        <textarea id="editor" spellcheck="false"></textarea>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <strong>Live Diagnostics &amp; Grade</strong>
+          <button id="copyBadgeBtn" class="secondary" style="padding:6px 10px;font-size:0.78rem;">Copy README Badge</button>
+        </div>
+        <div class="score-row">
+          <div id="gradeBox" class="grade-box">
+            <div id="gradeLetter" class="grade-letter">A+</div>
+            <div id="gradeScore" class="grade-score">100/100</div>
+          </div>
+          <div class="metrics">
+            <div class="metric"><div class="label">Errors</div><div id="mErrors" class="val">0</div></div>
+            <div class="metric"><div class="label">Warnings</div><div id="mWarnings" class="val">0</div></div>
+            <div class="metric"><div class="label">Est. Tokens</div><div id="mTokens" class="val">0</div></div>
+          </div>
+        </div>
+        <div id="diagList" class="diag-list"></div>
+        <div id="badgePreview" class="badge-output"></div>
+      </section>
+    </div>
+  </main>
+
+  <script type="module" src="./app.mjs"></script>
+</body>
+</html>

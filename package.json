@@ -1,0 +1,54 @@
+{
+  "name": "@shivakumar777-web/agent-lint",
+  "version": "1.0.0",
+  "description": "Zero-dependency security, schema, drift & token-budget linter, GitHub Action, MCP server, and live playground for AI coding agent configs (CLAUDE.md, AGENTS.md, SKILL.md, Cursor, Copilot, Gemini CLI, MCP).",
+  "type": "module",
+  "license": "MIT",
+  "author": "Dr. Shivakumara B. V. <222207901+shivakumar777-web@users.noreply.github.com>",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/shivakumar777-web/agent-lint.git"
+  },
+  "homepage": "https://shivakumar777-web.github.io/agent-lint/",
+  "bugs": {
+    "url": "https://github.com/shivakumar777-web/agent-lint/issues"
+  },
+  "keywords": [
+    "ai-agents",
+    "claude-code",
+    "agents-md",
+    "claude-md",
+    "mcp",
+    "skill-md",
+    "cursor",
+    "codex",
+    "gemini-cli",
+    "linter",
+    "security",
+    "prompt-injection",
+    "sarif",
+    "github-action"
+  ],
+  "bin": {
+    "agent-lint": "./bin/agent-lint.mjs"
+  },
+  "exports": {
+    ".": "./src/index.mjs",
+    "./browser": "./src/engine.mjs"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "action.yml",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "lint": "node bin/agent-lint.mjs --strict .",
+    "mcp": "node bin/agent-lint.mjs --mcp"
+  }
+}

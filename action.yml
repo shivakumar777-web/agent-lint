@@ -1,0 +1,46 @@
+name: "AgentLint — AI Agent Config Security & Hygiene Linter"
+description: "Lint CLAUDE.md, AGENTS.md, SKILL.md, Cursor rules, Copilot instructions, and .mcp.json with SARIF & GitHub annotations."
+branding:
+  icon: "shield"
+  color: "purple"
+inputs:
+  path:
+    description: "Repository directory or file to lint"
+    required: false
+    default: "."
+  strict:
+    description: "Fail on warnings as well as errors"
+    required: false
+    default: "false"
+  sarif-file:
+    description: "Optional path to write SARIF 2.1.0 report for GitHub Code Scanning"
+    required: false
+    default: ""
+outputs:
+  grade:
+    description: "Letter grade (A+ to F)"
+    value: ${{ steps.run.outputs.grade }}
+  score:
+    description: "Numeric score (0-100)"
+    value: ${{ steps.run.outputs.score }}
+runs:
+  using: "composite"
+  steps:
+    - name: Run AgentLint
+      id: run
+      shell: bash
+      run: |
+        STRICT_FLAG=""
+        if [ "${{ inputs.strict }}" = "true" ]; then
+          STRICT_FLAG="--strict"
+        fi
+        node "${{ github.action_path }}/bin/agent-lint.mjs" --format github "${{ inputs.path }}" || true
+        JSON_OUT=$(node "${{ github.action_path }}/bin/agent-lint.mjs" --format json "${{ inputs.path }}" || true)
+        GRADE=$(node -e 'const d = JSON.parse(process.argv[1]); console.log(d.grade);' "$JSON_OUT")
+        SCORE=$(node -e 'const d = JSON.parse(process.argv[1]); console.log(d.score);' "$JSON_OUT")
+        echo "grade=$GRADE" >> "$GITHUB_OUTPUT"
+        echo "score=$SCORE" >> "$GITHUB_OUTPUT"
+        if [ -n "${{ inputs.sarif-file }}" ]; then
+          node "${{ github.action_path }}/bin/agent-lint.mjs" --format sarif "${{ inputs.path }}" > "${{ inputs.sarif-file }}" || true
+        fi
+        node "${{ github.action_path }}/bin/agent-lint.mjs" $STRICT_FLAG "${{ inputs.path }}"
