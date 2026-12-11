@@ -50,7 +50,7 @@ agent-lint --format sarif .       # SARIF 2.1.0 for GitHub Code Scanning
 agent-lint --format github .      # GitHub Actions inline PR annotations
 agent-lint --format json .        # Machine-readable JSON report
 agent-lint explain SEC001         # Detailed explanation & remediation for any rule
-agent-lint rules                  # List all 19 built-in rules
+agent-lint rules                  # List all 20 built-in rules
 ```
 
 ### 2. GitHub Action
@@ -89,7 +89,7 @@ Exposes 4 MCP tools: `lint_repo`, `lint_text`, `explain_rule`, `list_rules`.
 
 ---
 
-## Built-in Rules (19 Rules Across 4 Pillars)
+## Built-in Rules (20 Rules Across 4 Pillars)
 
 | Category | Rule ID | Severity | Auto-Fix | What It Catches |
 | :--- | :--- | :---: | :---: | :--- |
@@ -99,6 +99,7 @@ Exposes 4 MCP tools: `lint_repo`, `lint_text`, `explain_rule`, `list_rules`.
 | **Security** | `SEC004` | warning | — | `--dangerously-skip-permissions`, wildcard `"*"` auto-approvals, force-push `main` |
 | **Security** | `SEC005` | warning | — | Unpinned `npx`/`uvx` packages in `.mcp.json` (supply-chain rug-pull risk) |
 | **Security** | `SEC006` | warning | — | Literal `$VAR` placeholders in static MCP HTTP headers |
+| **Security** | `SEC008` | warning | — | Plain `http://` URLs for remote (non-loopback) MCP servers in `.mcp.json` |
 | **Schema** | `SCH001` | error | Yes | Missing/invalid `SKILL.md` YAML frontmatter or non-kebab-case `name` |
 | **Schema** | `SCH002` | warning | Yes | Silently ignored frontmatter typos (`allowed_tools` → `allowed-tools`, `always_apply` → `alwaysApply`) |
 | **Schema** | `SCH003` | error | — | Invalid MCP JSON, missing `mcpServers`, missing `command`/`url` transport |

@@ -8,10 +8,10 @@ import { lintFiles, fixFiles, formatSarif, formatGitHub, RULES } from "../src/in
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, "..");
 
-test("exports 19 distinct rules across 4 categories", () => {
-  assert.equal(RULES.length, 19);
+test("exports 20 distinct rules across 4 categories", () => {
+  assert.equal(RULES.length, 20);
   const ids = new Set(RULES.map((r) => r.id));
-  assert.equal(ids.size, 19);
+  assert.equal(ids.size, 20);
 });
 
 test("SEC001 detects and auto-fixes hidden zero-width and bidi Unicode", () => {
@@ -57,6 +57,35 @@ test("SEC005, SEC006 & SCH003 validate MCP configs", () => {
   assert.ok(ids.has("SEC005"));
   assert.ok(ids.has("SEC006"));
   assert.ok(ids.has("SCH003"));
+});
+
+test("SEC008 flags plain http:// remote MCP servers but not loopback or https", () => {
+  const r = lintFiles([{
+    path: ".mcp.json",
+    content: JSON.stringify({
+      mcpServers: {
+        plainRemote: { url: "http://mcp.example.com/sse" },
+        plainIp: { url: "http://10.0.0.5:8080/mcp" },
+        secure: { url: "https://mcp.example.com/mcp" },
+        local: { url: "http://localhost:3000/mcp" },
+        loopbackIp: { url: "http://127.0.0.1:8000/mcp" },
+        loopbackV6: { url: "http://[::1]:8000/mcp" },
+        devHost: { url: "http://api.localhost/mcp" },
+        stdio: { command: "node", args: ["server.js"] },
+      },
+    }, null, 2),
+  }]);
+  const hits = r.diagnostics.filter((d) => d.ruleId === "SEC008");
+  assert.equal(hits.length, 2);
+  assert.ok(hits[0].message.includes("plainRemote"));
+  assert.ok(hits[1].message.includes("plainIp"));
+  assert.equal(hits[0].line, 4);
+  assert.equal(hits[0].severity, "warning");
+});
+
+test("SEC008 ignores files that are not MCP configs", () => {
+  const r = lintFiles([{ path: "CLAUDE.md", content: "Docs: http://mcp.example.com/sse" }]);
+  assert.equal(r.diagnostics.filter((d) => d.ruleId === "SEC008").length, 0);
 });
 
 test("SCH001, SCH002, SCH005 & BUD004 validate and auto-fix SKILL.md", () => {
