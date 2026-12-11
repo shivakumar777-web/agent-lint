@@ -1,5 +1,5 @@
 {
-  "name": "@shivakumar777-web/agent-lint",
+  "name": "agent-config-lint",
   "version": "1.0.0",
   "description": "Zero-dependency security, schema, drift & token-budget linter, GitHub Action, MCP server, and live playground for AI coding agent configs (CLAUDE.md, AGENTS.md, SKILL.md, Cursor, Copilot, Gemini CLI, MCP).",
   "type": "module",

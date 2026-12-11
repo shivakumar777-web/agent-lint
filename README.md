@@ -34,12 +34,10 @@ AI coding agents follow your repo's instruction and MCP files literally—and fa
 
 ## Quick Start
 
-### 1. CLI (Node.js 20+, zero install via git or local clone)
+### 1. CLI (Node.js 20+, zero install)
 
 ```bash
-git clone https://github.com/shivakumar777-web/agent-lint.git
-cd agent-lint
-node bin/agent-lint.mjs /path/to/your-repo
+npx agent-config-lint .
 ```
 
 Useful flags:
