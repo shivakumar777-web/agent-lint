@@ -52,7 +52,7 @@ Because every rule in `src/rules/` is pure browser-compatible ESM with **0 runti
 
 ```mermaid
 flowchart LR
-  A["src/engine.mjs<br/>20 Rules · 0 Dependencies"] --> B["CLI<br/>npx agent-config-lint ."]
+  A["src/engine.mjs<br/>22 Rules · 0 Dependencies"] --> B["CLI<br/>npx agent-config-lint ."]
   A --> C["GitHub Action<br/>SARIF 2.1.0 & PR Annotations"]
   A --> D["stdio MCP Server<br/>agent-lint --mcp"]
   A --> E["Web Playground<br/>100% Client-Side Scanner"]

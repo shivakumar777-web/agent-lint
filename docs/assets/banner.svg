@@ -64,7 +64,7 @@
 
     <rect x="292" y="0" width="144" height="34" rx="17" fill="#0f172a" stroke="#818cf8" stroke-opacity="0.5"/>
     <circle cx="310" cy="17" r="4" fill="#818cf8"/>
-    <text x="323" y="22" fill="#e0e7ff">20 Rules</text>
+    <text x="323" y="22" fill="#e0e7ff">22 Rules</text>
 
     <rect x="448" y="0" width="268" height="34" rx="17" fill="#0f172a" stroke="#f59e0b" stroke-opacity="0.5"/>
     <circle cx="466" cy="17" r="4" fill="#fbbf24"/>
