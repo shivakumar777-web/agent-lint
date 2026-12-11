@@ -4,6 +4,7 @@ import SEC003 from "./security/SEC003-unsafe-shell-pipe.mjs";
 import SEC004 from "./security/SEC004-dangerous-permissions.mjs";
 import SEC005 from "./security/SEC005-unpinned-mcp-npx.mjs";
 import SEC006 from "./security/SEC006-literal-env-header.mjs";
+import SEC008 from "./security/SEC008-mcp-https-only.mjs";
 
 import SCH001 from "./schema/SCH001-skill-frontmatter.mjs";
 import SCH002 from "./schema/SCH002-unknown-frontmatter.mjs";
@@ -22,7 +23,7 @@ import BUD003 from "./budget/BUD003-token-budget-bloat.mjs";
 import BUD004 from "./budget/BUD004-weak-skill-description.mjs";
 
 export const RULES = [
-  SEC001, SEC002, SEC003, SEC004, SEC005, SEC006,
+  SEC001, SEC002, SEC003, SEC004, SEC005, SEC006, SEC008,
   SCH001, SCH002, SCH003, SCH004, SCH005,
   DRF001, DRF002, DRF003, DRF004,
   BUD001, BUD002, BUD003, BUD004,
