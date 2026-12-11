@@ -10,7 +10,7 @@
 [![npm downloads](https://img.shields.io/npm/dm/agent-config-lint?style=flat-square&color=10b981)](https://www.npmjs.com/package/agent-config-lint)
 [![CI](https://img.shields.io/github/actions/workflow/status/shivakumar777-web/agent-lint/ci.yml?style=flat-square&logo=github&label=CI)](https://github.com/shivakumar777-web/agent-lint/actions/workflows/ci.yml)
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-0-34d399?style=flat-square)](package.json)
-[![Built-in Rules](https://img.shields.io/badge/rules-22-38bdf8?style=flat-square)](#built-in-rules-22-rules-across-4-pillars)
+[![Built-in Rules](https://img.shields.io/badge/rules-24-38bdf8?style=flat-square)](#built-in-rules-24-rules-across-4-pillars)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
 [![Good First Issues](https://img.shields.io/github/issues/shivakumar777-web/agent-lint/good%20first%20issue?style=flat-square&color=a855f7&label=good%20first%20issues)](https://github.com/shivakumar777-web/agent-lint/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
 
@@ -24,7 +24,7 @@
   &nbsp;·&nbsp;
   <a href="#quick-start">Quick Start</a>
   &nbsp;·&nbsp;
-  <a href="#built-in-rules-22-rules-across-4-pillars">22 Rules</a>
+  <a href="#built-in-rules-24-rules-across-4-pillars">24 Rules</a>
   &nbsp;·&nbsp;
   <a href="#2-github-action">GitHub Action</a>
   &nbsp;·&nbsp;
@@ -52,7 +52,7 @@ Because every rule in `src/rules/` is pure browser-compatible ESM with **0 runti
 
 ```mermaid
 flowchart LR
-  A["src/engine.mjs<br/>22 Rules · 0 Dependencies"] --> B["CLI<br/>npx agent-config-lint ."]
+  A["src/engine.mjs<br/>24 Rules · 0 Dependencies"] --> B["CLI<br/>npx agent-config-lint ."]
   A --> C["GitHub Action<br/>SARIF 2.1.0 & PR Annotations"]
   A --> D["stdio MCP Server<br/>agent-lint --mcp"]
   A --> E["Web Playground<br/>100% Client-Side Scanner"]
@@ -96,7 +96,7 @@ npx agent-config-lint --format sarif .  # SARIF 2.1.0 for GitHub Code Scanning
 npx agent-config-lint --format github . # GitHub Actions inline PR annotations
 npx agent-config-lint --format json .   # Machine-readable JSON report
 npx agent-config-lint explain SEC001    # Detailed explanation & remediation for any rule
-npx agent-config-lint rules             # List all 22 built-in rules
+npx agent-config-lint rules             # List all 24 built-in rules
 ```
 
 ### 2. GitHub Action
@@ -135,7 +135,7 @@ Exposes 4 MCP tools: `lint_repo`, `lint_text`, `explain_rule`, and `list_rules`.
 
 ---
 
-## Built-in Rules (22 Rules Across 4 Pillars)
+## Built-in Rules (24 Rules Across 4 Pillars)
 
 | Pillar | Rule ID | Severity | Auto-Fix | What It Catches |
 | :--- | :--- | :---: | :---: | :--- |
@@ -151,10 +151,12 @@ Exposes 4 MCP tools: `lint_repo`, `lint_text`, `explain_rule`, and `list_rules`.
 | **Schema** | `SCH003` | error | — | Invalid MCP JSON, missing `mcpServers`, missing `command`/`url` transport |
 | **Schema** | `SCH004` | warning | — | Cursor `.mdc` rules missing activation trigger (`description`, `globs`, or `alwaysApply`) |
 | **Schema** | `SCH005` | error | — | Duplicate `name:` across `SKILL.md` or subagent files |
+| **Schema** | `SCH008` | warning | — | Windsurf rule frontmatter with unknown `trigger` or `trigger: glob` missing a `globs` pattern |
 | **Drift** | `DRF001` | error | — | Broken `@path/to/file` imports that no longer exist in the repo |
 | **Drift** | `DRF002` | warning | Yes | Package manager mismatch between lockfile (`pnpm`/`yarn`/`bun`/`npm`) and instructions |
 | **Drift** | `DRF003` | error | — | `npm run <script>` referencing a script missing from `package.json` |
 | **Drift** | `DRF004` | warning | — | Contradictory `Always <action>` vs `Never <action>` directives across agent files |
+| **Drift** | `DRF005` | warning | — | `pip install` / `flake8` in instructions when the repo uses `uv.lock` / ruff in `pyproject.toml` |
 | **Drift** | `DRF006` | error | — | Broken relative markdown links in agent instruction files |
 | **Budget** | `BUD001` | error/warn | — | Claude Code 40,000-char truncation cliff and 256 KB hard file cap |
 | **Budget** | `BUD002` | warning | — | `MEMORY.md` 200-line / 25 KB session-load cap |

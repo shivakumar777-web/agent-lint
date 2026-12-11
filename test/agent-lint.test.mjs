@@ -8,10 +8,10 @@ import { lintFiles, fixFiles, formatSarif, formatGitHub, RULES } from "../src/in
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, "..");
 
-test("exports 22 distinct rules across 4 categories", () => {
-  assert.equal(RULES.length, 22);
+test("exports 24 distinct rules across 4 categories", () => {
+  assert.equal(RULES.length, 24);
   const ids = new Set(RULES.map((r) => r.id));
-  assert.equal(ids.size, 22);
+  assert.equal(ids.size, 24);
 });
 
 test("SEC001 detects and auto-fixes hidden zero-width and bidi Unicode", () => {
@@ -260,4 +260,45 @@ test("BUD006 ignores small fences and on-demand files", () => {
     { path: ".claude/skills/a/SKILL.md", content: ["```"].concat(Array(200).fill("y"), ["```"]).join("\n") },
   ]);
   assert.equal(r.diagnostics.filter((d) => d.ruleId === "BUD006").length, 0);
+});
+
+test("DRF005 flags pip install / flake8 when the repo uses uv / ruff", () => {
+  const r = lintFiles([{
+    path: "CLAUDE.md",
+    content: "Setup: pip install requests\nLint: flake8 src/\nRun: uv run pytest\n",
+  }], { pythonToolchain: { usesUv: true, usesRuff: true } });
+  const hits = r.diagnostics.filter((d) => d.ruleId === "DRF005");
+  assert.equal(hits.length, 2);
+  assert.ok(hits[0].message.includes("uv"));
+  assert.ok(hits[1].message.includes("ruff"));
+});
+
+test("DRF005 stays silent when the toolchain matches or is unknown", () => {
+  const r = lintFiles([{
+    path: "AGENTS.md",
+    content: "uv add requests\nruff check src/\n",
+  }], { pythonToolchain: { usesUv: true, usesRuff: true } });
+  assert.equal(r.diagnostics.filter((d) => d.ruleId === "DRF005").length, 0);
+
+  const noCtx = lintFiles([{ path: "CLAUDE.md", content: "pip install requests\nflake8 .\n" }]);
+  assert.equal(noCtx.diagnostics.filter((d) => d.ruleId === "DRF005").length, 0);
+});
+
+test("SCH008 validates Windsurf rule frontmatter triggers", () => {
+  const bad = lintFiles([
+    { path: ".windsurf/rules/style.md", content: "---\ntrigger: sometimes\n---\n# Style rules\n" },
+    { path: ".windsurf/rules/api.md", content: "---\ntrigger: glob\n---\n# API rules\n" },
+  ]);
+  const hits = bad.diagnostics.filter((d) => d.ruleId === "SCH008");
+  assert.equal(hits.length, 2);
+  assert.ok(hits.some((h) => h.message.includes("sometimes")));
+  assert.ok(hits.some((h) => h.message.includes("globs")));
+
+  const good = lintFiles([
+    { path: ".windsurf/rules/ok.md", content: "---\ntrigger: glob\nglobs: \"**/*.ts\"\n---\n# OK\n" },
+    { path: ".windsurf/rules/manual.md", content: "---\ntrigger: manual\n---\n# Manual\n" },
+    { path: ".clinerules", content: "# plain markdown, no frontmatter\n" },
+    { path: ".windsurfrules", content: "# global windsurf rules, plain markdown\n" },
+  ]);
+  assert.equal(good.diagnostics.filter((d) => d.ruleId === "SCH008").length, 0);
 });
