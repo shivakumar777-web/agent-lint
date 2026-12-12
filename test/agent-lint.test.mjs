@@ -261,3 +261,31 @@ test("BUD006 ignores small fences and on-demand files", () => {
   ]);
   assert.equal(r.diagnostics.filter((d) => d.ruleId === "BUD006").length, 0);
 });
+
+test("BUD006 flags oversized fences in always-applied Cursor rules", () => {
+  const content = ["---", "alwaysApply: true", "---", "", "~~~", ...Array(81).fill("x"), "~~~"].join("\r\n");
+  const r = lintFiles([{ path: ".cursor/rules/always.mdc", content }], { only: ["BUD006"] });
+  assert.equal(r.diagnostics.length, 1);
+  assert.equal(r.diagnostics[0].line, 5);
+  assert.equal(r.diagnostics[0].severity, "warning");
+  assert.match(r.diagnostics[0].message, /81 lines/);
+});
+
+test("BUD006 ignores optional Cursor rules and fences at the limit", () => {
+  const fence = (n) => ["~~~", ...Array(n).fill("x"), "~~~"].join("\n");
+  const cases = [
+    ["alwaysApply: false", 81],
+    ["globs: src/**", 81],
+    ["description: Select when relevant", 81],
+    ["alwaysApply: true", 80],
+  ];
+  for (const [frontmatter, size] of cases) {
+    const content = ["---", frontmatter, "---", fence(size)].join("\n");
+    const r = lintFiles([{ path: ".cursor/rules/optional.mdc", content }], { only: ["BUD006"] });
+    assert.equal(r.diagnostics.length, 0, frontmatter);
+  }
+  for (const path of [".cursor/rules/no-header.mdc", ".cursor/rules/legacy.md"]) {
+    const content = path.endsWith(".mdc") ? "alwaysApply: true\n" + fence(81) : "---\nalwaysApply: true\n---\n" + fence(81);
+    assert.equal(lintFiles([{ path, content }], { only: ["BUD006"] }).diagnostics.length, 0);
+  }
+});

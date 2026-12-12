@@ -1,5 +1,7 @@
 // BUD006 — flag oversized fenced code blocks inside always-loaded instruction files.
 
+import { parseFrontmatter } from "../schema/SCH001-skill-frontmatter.mjs";
+
 const FENCE_RE = /^\s*(```|~~~)/;
 
 export default {
@@ -12,13 +14,20 @@ export default {
   summary: "Warn when an always-loaded instruction file contains a fenced code block longer than 80 lines.",
   docs: "Long inline code blocks are re-billed as context on every turn of every session. Reference a file path instead and keep the always-loaded instructions lean.",
   check(file) {
-    if (file.kind !== "instructions") return [];
+    let startLine = 0;
+    if (file.kind === "cursor-rule" && file.path.endsWith(".mdc")) {
+      const fm = parseFrontmatter(file.content);
+      if (fm?.fields.get("alwaysApply")?.value !== "true") return [];
+      startLine = file.content.slice(0, fm.endOffset).split(/\r?\n/).length - 1;
+    } else if (file.kind !== "instructions") {
+      return [];
+    }
     const lines = file.content.split(/\r?\n/);
     const diagnostics = [];
     let inFence = false;
     let fenceLine = 0;
     let count = 0;
-    for (let i = 0; i < lines.length; i++) {
+    for (let i = startLine; i < lines.length; i++) {
       if (FENCE_RE.test(lines[i])) {
         if (inFence) {
           if (count > 80) {
